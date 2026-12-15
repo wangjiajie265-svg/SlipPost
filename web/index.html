@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SlipPost · 漂流邮局</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header class="row">
+      <div class="brand">
+        <svg viewBox="0 0 44 44" width="44">
+          <path fill="#15354a" d="M2 16l26-10 12 16-26 9Z" />
+          <path fill="#f6f3e5" d="M7 16l13 3 7-10-7 14z" />
+          <path
+            fill="none"
+            stroke="#e85132"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M4 32q6 5 12 0t12 0t12 0M5 39q6 5 12 0t12 0t12 0"
+          /></svg
+        >SlipPost
+      </div>
+      <span>漂流邮局</span>
+      <nav>
+        <button id="guide">玩法说明</button><button id="make">造一座岛</button
+        ><button id="sound" aria-label="切换音效">♪ 关</button>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <div class="row level">
+          <div>
+            <span id="number"></span>
+            <h1 id="harbor"></h1>
+          </div>
+          <div class="ports">
+            <button id="prev" aria-label="上一关">‹</button><button id="browse">航海图</button
+            ><button id="next" aria-label="下一关">›</button>
+          </div>
+        </div>
+        <div class="scene">
+          <canvas id="sea" width="1040" height="800" aria-label="海图，纸船是起点，红旗是邮局"></canvas>
+        </div>
+        <div class="legend">
+          <span>纸船</span><span>漏收后的落点</span><span>投递码头</span><span>礁石</span>
+        </div>
+        <div class="note" id="note"></div>
+      </article>
+      <aside>
+        <section class="log">
+          <div class="row">
+            <h2>航线电报</h2>
+            <span id="length"></span>
+          </div>
+          <p>每次移动一格。即使漏收任意一条指令，也要在最后停靠红旗码头。</p>
+          <div id="tape"></div>
+          <div class="row edit">
+            <button id="remove">撤回一步</button><button id="reset">清空</button
+            ><button id="hint">提示一步</button>
+          </div>
+          <div id="pad">
+            <button data-dir="U" aria-label="向上">↑</button
+            ><button data-dir="L" aria-label="向左">←</button
+            ><button data-dir="D" aria-label="向下">↓</button
+            ><button data-dir="R" aria-label="向右">→</button>
+          </div>
+          <div class="keys">方向键移动　·　退格键撤回</div>
+        </section>
+        <section class="report">
+          <div class="row">
+            <h2>送达测试</h2>
+            <strong id="score"></strong>
+          </div>
+          <div id="bar"><i></i></div>
+          <p id="message" role="status"></p>
+          <label for="loss">模拟漏收</label
+          ><select id="loss"></select>
+          <div class="row bottom">
+            <button id="play">▶　试航</button><button id="fail">看失败航线</button>
+          </div>
+          <button id="advance" hidden>邮件已送达　·　下一岛 →</button>
+        </section>
+      </aside>
+    </main>
+    <footer class="row"><span>SLIPPOST　/　01</span><button id="share">导出航线记录 ↓</button></footer>
+    <dialog id="manual">
+      <div class="row">
+        <h2>给海上的邮差</h2>
+        <button data-close>关闭 ×</button>
+      </div>
+      <p>
+        按方向键或点箭头，把一整串指令写入电报。撞到礁石或地图边缘就原地停留。进入箭头格时顺水多走一格，途中不连锁触发。只有成功驶入箭头格时才会触发。
+      </p>
+      <p>
+        接收端可能漏掉其中任意一条，也可能全部收到。漏收的那一步完全不动。所有情况下都要在电报结束时停在码头，提前到达后仍可能驶离。
+      </p>
+      <p>
+        白色纸船代表完整电报，灰蓝纸船表示不同漏收情形的最终位置。点击电报中的一步即可模拟漏掉它。送达数统计完整情况与每种单次漏收。电报里绿色按键表示漏收该步后仍能抵达。所有情况都成功就过关，使用最少步数获得金色邮戳。
+      </p>
+      <p>
+        提示会优先保留现有指令，在搜索预算内找最短补法。退格、清空、切换关卡均可重试。成绩仅尝试保存在本机浏览器。
+      </p>
+    </dialog>
+    <dialog id="map">
+      <div class="row">
+        <h2>十二岛航海图</h2>
+        <button data-close>关闭 ×</button>
+      </div>
+      <p>金色邮戳为最短航线，蓝色为成功送达。点选任意岛屿启航。</p>
+      <div id="islands"></div>
+    </dialog>
+    <dialog id="editor">
+      <div class="row">
+        <h2>自制岛屿</h2>
+        <button data-close>关闭 ×</button>
+      </div>
+      <p>选一支画笔，点格子布置海图。固定 6 列 5 行，选择纸船或红旗可移动起终点。可读入导出的航线记录。</p>
+      <div id="paints"></div>
+      <div id="draft"></div>
+      <p id="warning" role="alert"></p>
+      <div class="row">
+        <button id="read">读入 JSON</button><input type="file" hidden id="file" accept=".json" /><button
+          id="launch"
+        >
+          试航这张海图 →
+        </button>
+      </div>
+    </dialog>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* ports.js */
+    </script>
+    <script>
+      /* sea.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
